@@ -33,7 +33,8 @@ def get_driver():
     root_dir = os.path.dirname(os.path.abspath(__file__))
     drivers_dir = os.path.join(root_dir, 'drivers')
     if os_type == 'Darwin':
-        return os.path.join(drivers_dir, 'chromedriver_mac64')
+        # return os.path.join(drivers_dir, 'chromedriver')
+        return '/Library/Chromedriver-80.0.3987.106/chromedriver'
     elif os_type == 'Windows':
         return os.path.join(drivers_dir, 'chromedriver_win32.exe')
     elif os_type == 'Linux':
@@ -47,6 +48,11 @@ def open_website(chrome, url):
     chrome.implicitly_wait(10)
 
 
+'''
+@:param chrome
+@:param store 1. 淘宝\n2. 天猫\n3. 天猫超市
+@:param buy_time 购买时间
+'''
 def buy(chrome, store, buy_time):
     # 淘宝
     if store == '1':
