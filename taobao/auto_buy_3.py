@@ -28,7 +28,11 @@ def login():
     now = datetime.datetime.now()
     print('login success:', now.strftime('%Y-%m-%d %H:%M:%S'))
 
-
+'''
+@:param times 抢购时间
+@:param 结算方式 1-自动全选购物车结算 2-直接结算（需要手动勾选商品）
+@:param order_price 下单金额
+'''
 def buy(times, choose, order_price):
     # 点击购物车里全选按钮
     if choose == 2:
@@ -53,8 +57,6 @@ def buy(times, choose, order_price):
                 if settle_element:
                     settle_element.click()
                     print("结算成功")
-                    # 点结算，可能没那么快进入提交订单页面，稍微小憩下再提交订单
-                    time.sleep(0.1)
             except:
                 pass
 
@@ -74,9 +76,13 @@ def buy(times, choose, order_price):
                             order_element.click()
                             print("order success price: %s, time：%s" % (price, now))
                         else:
-                            print("refresh, price: %s, order price: %s, time: %s" % (price, order_price, now))
+                            print("refresh, time: %s" % now)
+                            # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
+                            if i >= 5:
+                                break
                             browser.refresh()
-                            time.sleep(0.5)
+                            i += 1
+                            time.sleep(0.4)
                     else:
                         print("当前页面没有提交按钮")
                 except Exception as e:
@@ -85,11 +91,17 @@ def buy(times, choose, order_price):
 
 
 if __name__ == "__main__":
-    times = input("请输入抢购时间，格式如(2020-04-14 23:15:00.000000):")
     # 时间格式："2020-04-14 23:15:00.000000"
+    times = input("请输入抢购时间，格式如(2020-04-15 14:00:00.000000):")
+    # 如果不输入时间，默认为当前时间的下一个整点
+    if not times:
+        now = datetime.datetime.now()
+        off_set = datetime.timedelta(hours=1)
+        times = (now + off_set).strftime('%Y-%m-%d %H:00:00')
     browser = webdriver.Chrome()
     browser.maximize_window()
     login()
     choose = input("到时间自动勾选购物车请输入“1”，否则输入“2”：")
     order_price = float(input("指定下单金额："))
+    print('times: %s, choose: %s, orderPrice: %s' % (times, choose, order_price))
     buy(times, choose, order_price)
