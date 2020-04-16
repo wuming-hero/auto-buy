@@ -4,7 +4,7 @@ import datetime
 import time
 
 from selenium import webdriver
-from selenium.webdriver import Chrome, ChromeOptions
+from selenium.webdriver import ChromeOptions
 
 # 防止网站检测出Selenium的window.navigator.webdriver属性
 # 只需在Chromeoptions对象中添加一个属性即可解决

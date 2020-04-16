@@ -4,7 +4,7 @@
 import time
 from datetime import datetime, timedelta
 
-from selenium import webdriver
+from selenium.webdriver import Chrome, ChromeOptions
 
 '''
 淘宝秒杀脚本，扫码登录版
@@ -74,11 +74,13 @@ def buy(times, choose, order_price):
                         price_element = browser.find_element_by_id('realPayPC_1').find_element_by_class_name(
                             'realpay--price')
                         price = float(price_element.text)
-                        print("current price: %s, order price: %s, time: %s" % (price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                        print("current price: %s, order price: %s, time: %s" % (
+                            price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                         # 如果价格小于指定金额，提交订单，否则休息10ms再提交
                         if price <= order_price:
                             order_element.click()
-                            print("order success price: %s, time：%s" % (price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                            print("order success price: %s, time：%s" % (
+                                price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                         else:
                             print("refresh, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                             # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
@@ -90,7 +92,8 @@ def buy(times, choose, order_price):
                     else:
                         print("当前页面没有提交按钮, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                 except Exception as e:
-                    print("try order exception, time: %s,  cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
+                    print("try order exception, time: %s,  cause: %s" % (
+                        datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
             time.sleep(0.01)
 
 
@@ -102,7 +105,10 @@ if __name__ == "__main__":
         now = datetime.now()
         off_set = timedelta(hours=1)
         times = (now + off_set).strftime('%Y-%m-%d %H:00:00')
-    browser = webdriver.Chrome()
+    # 防止网站检测出Selenium的window.navigator.webdriver属性，只需在启动Chromedriver之前，为Chrome开启实验性功能参数excludeSwitches，它的值为['enable-automation']
+    options = ChromeOptions()
+    options.add_experimental_option('excludeSwitches', ['enable-automation'])
+    browser = Chrome(options=options)
     browser.maximize_window()
     login()
     choose = input("到时间自动勾选购物车请输入“1”，否则输入“2”：")
