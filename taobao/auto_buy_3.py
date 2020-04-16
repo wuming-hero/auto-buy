@@ -28,6 +28,7 @@ def login():
     now = datetime.datetime.now()
     print('login success:', now.strftime('%Y-%m-%d %H:%M:%S'))
 
+
 '''
 @:param times 抢购时间
 @:param 结算方式 1-自动全选购物车结算 2-直接结算（需要手动勾选商品）
@@ -38,9 +39,9 @@ def buy(times, choose, order_price):
     if choose == 2:
         print("请手动勾选需要购买的商品")
     while True:
-        now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
+        order_now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
         # 对比时间，时间到的话就点击结算
-        if now > times:
+        if order_now > times:
             # 手动全选
             if choose == 1:
                 while True:
@@ -56,7 +57,7 @@ def buy(times, choose, order_price):
                 settle_element = browser.find_element_by_id("J_Go")
                 if settle_element:
                     settle_element.click()
-                    print("结算成功")
+                    print("结算成功，%s" % order_now)
             except:
                 pass
 
@@ -64,19 +65,19 @@ def buy(times, choose, order_price):
             i = 0
             # 提交订单
             while True:
+                order_now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
                 try:
                     order_element = browser.find_element_by_link_text('提交订单')
                     if order_element:
                         price_element = browser.find_element_by_class_name('realpay--price')
-                        now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
                         price = float(price_element.text)
-                        print("current price: %s, order price: %s, time: %s" % (price, order_price, now))
+                        print("current price: %s, order price: %s, time: %s" % (price, order_price, order_now))
                         # 如果价格小于指定金额，提交订单，否则休息10ms再提交
                         if price <= order_price:
                             order_element.click()
-                            print("order success price: %s, time：%s" % (price, now))
+                            print("order success price: %s, time：%s" % (price, order_now))
                         else:
-                            print("refresh, time: %s" % now)
+                            print("refresh, time: %s" % order_now)
                             # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
                             if i >= 5:
                                 break
@@ -86,7 +87,7 @@ def buy(times, choose, order_price):
                     else:
                         print("当前页面没有提交按钮")
                 except Exception as e:
-                    print("再次尝试提交订单, %s" % e)
+                    print("try order exception, time: %s,  cause: %s" % (order_now, e))
             time.sleep(0.01)
 
 
