@@ -1,8 +1,8 @@
 # !/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-import datetime
 import time
+from datetime import datetime, timedelta
 
 from selenium import webdriver
 
@@ -25,7 +25,7 @@ def login():
         browser.get("https://cart.taobao.com/cart.htm")
     time.sleep(3)
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     print('login success:', now.strftime('%Y-%m-%d %H:%M:%S'))
 
 
@@ -34,14 +34,16 @@ def login():
 @:param 结算方式 1-自动全选购物车结算 2-直接结算（需要手动勾选商品）
 @:param order_price 下单金额
 '''
+
+
 def buy(times, choose, order_price):
     # 点击购物车里全选按钮
     if choose == 2:
         print("请手动勾选需要购买的商品")
     while True:
-        order_now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
+        now = datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
         # 对比时间，时间到的话就点击结算
-        if order_now > times:
+        if now > times:
             # 手动全选
             if choose == 1:
                 while True:
@@ -57,7 +59,7 @@ def buy(times, choose, order_price):
                 settle_element = browser.find_element_by_id("J_Go")
                 if settle_element:
                     settle_element.click()
-                    print("结算成功，%s" % order_now)
+                    print("结算成功，%s" % now)
             except:
                 pass
 
@@ -65,19 +67,20 @@ def buy(times, choose, order_price):
             i = 0
             # 提交订单
             while True:
-                order_now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
                 try:
-                    order_element = browser.find_element_by_link_text('提交订单')
+                    print('before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+                    order_element = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
                     if order_element:
-                        price_element = browser.find_element_by_class_name('realpay--price')
+                        price_element = browser.find_element_by_id('realPayPC_1').find_element_by_class_name(
+                            'realpay--price')
                         price = float(price_element.text)
-                        print("current price: %s, order price: %s, time: %s" % (price, order_price, order_now))
+                        print("current price: %s, order price: %s, time: %s" % (price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                         # 如果价格小于指定金额，提交订单，否则休息10ms再提交
                         if price <= order_price:
                             order_element.click()
-                            print("order success price: %s, time：%s" % (price, order_now))
+                            print("order success price: %s, time：%s" % (price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                         else:
-                            print("refresh, time: %s" % order_now)
+                            print("refresh, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                             # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
                             if i >= 5:
                                 break
@@ -85,9 +88,9 @@ def buy(times, choose, order_price):
                             i += 1
                             time.sleep(0.4)
                     else:
-                        print("当前页面没有提交按钮")
+                        print("当前页面没有提交按钮, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                 except Exception as e:
-                    print("try order exception, time: %s,  cause: %s" % (order_now, e))
+                    print("try order exception, time: %s,  cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
             time.sleep(0.01)
 
 
@@ -96,8 +99,8 @@ if __name__ == "__main__":
     times = input("请输入抢购时间，格式如(2020-04-15 14:00:00.000000):")
     # 如果不输入时间，默认为当前时间的下一个整点
     if not times:
-        now = datetime.datetime.now()
-        off_set = datetime.timedelta(hours=1)
+        now = datetime.now()
+        off_set = timedelta(hours=1)
         times = (now + off_set).strftime('%Y-%m-%d %H:00:00')
     browser = webdriver.Chrome()
     browser.maximize_window()
