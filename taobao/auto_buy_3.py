@@ -68,8 +68,9 @@ def buy(times, choose, order_price):
             # 提交订单
             while True:
                 try:
-                    print('before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+                    print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                     order_element = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
+                    print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                     if order_element:
                         price_element = browser.find_element_by_id('realPayPC_1').find_element_by_class_name(
                             'realpay--price')
