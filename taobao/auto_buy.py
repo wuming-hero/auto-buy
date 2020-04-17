@@ -1,109 +1,96 @@
-# python3.6.5
-# coding:utf-8
+# !/usr/bin/env python
+# -*- coding: utf-8 -*-
 
-import datetime
 import time
+from datetime import datetime, timedelta
 
-from selenium import webdriver
+from selenium.webdriver import Chrome, ChromeOptions
 
 '''
-淘宝/天猫秒杀抢购
-程序利用自动测试工具模拟用户下单操作，完成商品的抢购
-221 star
-项目地址: https://github.com/thelastleft-back/taobao-tianmao-auto-buy
+淘宝秒杀脚本，扫码登录版
 
-使用步骤：
-
-1、按格式输入商品链接和开售时间
-2、程序自动打开chrome浏览器访问链接，跳至登陆页面请在30秒内扫码登陆
-3、跳至商品页面请在开售时间前选择所有商品规格（如鞋码、配色）
-4、开售后自动下单，在淘宝规定时间内完成支付
-
-提示：
-
-1、必须配合chrome浏览器（71-73版本）使用,只适用于淘宝和天猫
-2、开售时间格式必须正确（xxxx-xx-xx(空格)xx:xx:xx）
-4、扫码登陆后，chrome浏览器可能会拦截重定向请求，如发生请在浏览器地址栏末尾收到跳转网页
-5、跳至商品页面，必须在开售时间前完成 全部 商品规格选择
-6、提前设置默认邮寄地址和电话，中途无法更改
-7、无法在下单页面操作，不适用使用优惠券等情况
-8、程序打包后需要将chromedriver.exe放置在exe同目录下才能运行
+5 start 
+项目地址： https://github.com/LLion5/TB_QiangGou
 '''
 
-# 创建浏览器对象
-driver = webdriver.Chrome()
-# 窗口最大化显示
-driver.maximize_window()
+
+def login():
+    # 打开淘宝登录页，并进行扫码登录
+    browser.get("https://www.taobao.com")
+    time.sleep(3)
+    if browser.find_element_by_link_text("亲，请登录"):
+        browser.find_element_by_link_text("亲，请登录").click()
+        print("请在15秒内完成扫码")
+        time.sleep(15)
+        browser.get("https://cart.taobao.com/cart.htm")
+    time.sleep(3)
+    print('login success:', datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
 
 
-def login(url, mall):
-    '''
-    登陆函数
-
-    url:商品的链接
-    mall：商城类别
-    '''
-    driver.get(url)
-    driver.implicitly_wait(10)
-    time.sleep(2)
-    # 淘宝和天猫的登陆链接文字不同
-    if mall == '1':
-        # 找到并点击淘宝的登陆按钮
-        driver.find_element_by_link_text("亲，请登录").click()
-    else:
-        # 找到并点击天猫的登陆按钮
-        driver.find_element_by_link_text("请登录").click()
-    print("请在30秒内完成登录")
-    # 用户扫码登陆
-    time.sleep(30)
+'''
+@:param times 抢购时间
+@:param 结算方式 1-自动全选购物车结算 2-直接结算（需要手动勾选商品）
+@:param order_price 下单金额
+'''
 
 
-def buy(buy_time, mall):
-    '''
-    购买函数
-
-    buy_time:购买时间
-    mall:商城类别
-
-    获取页面元素的方法有很多，获取得快速准确又是程序的关键
-    在写代码的时候运行测试了很多次，css_selector的方式表现最佳
-    '''
-    if mall == '1':
-        # "立即购买"的css_selector
-        btn_buy = '#J_juValid > div.tb-btn-buy > a'
-        # "立即下单"的css_selector
-        btn_order = '#submitOrder_1 > div.wrapper > a'
-    else:
-        btn_buy = '#J_LinkBuy'
-        btn_order = '#submitOrder_1 > div > a'
-
+def buy(times, order_price):
     while True:
-        # 现在时间大于预设时间则开售抢购
-        if datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f') > buy_time:
+        now = datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
+        # 如果当前还没到抢购时间，小憩会儿（小憩时间为他们之间的整数秒）
+        if now < times:
+            time.sleep(int(times - now))
+            continue
+        else:
+            # 时间到则直接抢购计数器，尝试5次后，不再尝试
+            i = 0
             try:
-                # 找到“立即购买”，点击
-                if driver.find_element_by_css_selector(btn_buy):
-                    driver.find_element_by_css_selector(btn_buy).click()
-                    break
-                time.sleep(0.1)
-            except:
-                time.sleep(0.3)
+                if i == 0:
+                    # 第一次，刷新下再提交
+                    browser.refresh()
 
-    while True:
-        try:
-            # 找到“立即下单”，点击，
-            if driver.find_element_by_css_selector(btn_order):
-                driver.find_element_by_css_selector(btn_order).click()
-                # 下单成功，跳转至支付页面
-                print("购买成功")
-                break
-        except:
-            time.sleep(0.5)
+                print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+                order_element = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
+                print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+                if order_element:
+                    price_element = browser.find_element_by_id('realPayPC_1').find_element_by_class_name(
+                        'realpay--price')
+                    price = float(price_element.text)
+                    print("current price: %s, order price: %s, time: %s" % (
+                        price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                    # 如果价格小于指定金额，提交订单，否则休息10ms再提交
+                    if price <= order_price:
+                        order_element.click()
+                        print("order success price: %s, time：%s" % (
+                            price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                    else:
+                        print("refresh, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+                        # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
+                        if i >= 6:
+                            break
+                        browser.refresh()
+                        i += 1
+                else:
+                    print("当前页面没有提交按钮, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+            except Exception as e:
+                print("try order exception, time: %s,  cause: %s" % (
+                    datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
 
 
 if __name__ == "__main__":
-    url = input("请输入商品链接:")
-    mall = input("请选择商城（淘宝 1  天猫 2  输入数字即可）： ")
-    bt = input("请输入开售时间【2019-02-15（空格）12:55:50】")
-    login(url, mall)
-    buy(bt, mall)
+    # 时间格式："2020-04-14 23:15:00.000000"
+    times = input("请输入抢购时间，格式如(2020-04-15 14:00:00.000000):")
+    # 如果不输入时间，默认为当前时间的下一个整点
+    if not times:
+        now = datetime.now()
+        off_set = timedelta(hours=1)
+        times = (now + off_set).strftime('%Y-%m-%d %H:00:00')
+    # 防止网站检测出Selenium的window.navigator.webdriver属性，只需在启动Chromedriver之前，为Chrome开启实验性功能参数excludeSwitches，它的值为['enable-automation']
+    options = ChromeOptions()
+    options.add_experimental_option('excludeSwitches', ['enable-automation'])
+    browser = Chrome(options=options)
+    browser.maximize_window()
+    login()
+    order_price = float(input("指定下单金额："))
+    print('times: %s, orderPrice: %s' % (times, order_price))
+    buy(times, order_price)
