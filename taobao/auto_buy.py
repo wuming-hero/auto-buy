@@ -34,21 +34,26 @@ def login():
 '''
 
 
-def buy(times, order_price):
+def buy(buy_time_str, order_price):
     while True:
-        now = datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
+        # 当前时间
+        now = datetime.now()
+        # 抢购时间
+        buy_time = datetime.strptime(buy_time_str, '%Y-%m-%d %H:%M:%S')
+        seconds = (buy_time - now).total_seconds()
+        print('seconds: %s, int second: %s' % (seconds, int(seconds)))
         # 如果当前还没到抢购时间，小憩会儿（小憩时间为他们之间的整数秒）
-        if now < times:
-            time.sleep(int(times - now))
+        if seconds > 0:
+            time.sleep(int(seconds))
             continue
         else:
+            print('---->>>>ready order, time: %s<<<<----' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # 时间到则直接抢购计数器，尝试5次后，不再尝试
             i = 0
             try:
                 if i == 0:
                     # 第一次，刷新下再提交
                     browser.refresh()
-
                 print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                 order_element = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
                 print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
@@ -79,12 +84,12 @@ def buy(times, order_price):
 
 if __name__ == "__main__":
     # 时间格式："2020-04-14 23:15:00.000000"
-    times = input("请输入抢购时间，格式如(2020-04-15 14:00:00.000000):")
+    buy_time_str = input("请输入抢购时间，格式如(2020-04-15 14:00:00.000000):")
     # 如果不输入时间，默认为当前时间的下一个整点
-    if not times:
+    if not buy_time_str:
         now = datetime.now()
         off_set = timedelta(hours=1)
-        times = (now + off_set).strftime('%Y-%m-%d %H:00:00')
+        buy_time_str = (now + off_set).strftime('%Y-%m-%d %H:00:00')
     # 防止网站检测出Selenium的window.navigator.webdriver属性，只需在启动Chromedriver之前，为Chrome开启实验性功能参数excludeSwitches，它的值为['enable-automation']
     options = ChromeOptions()
     options.add_experimental_option('excludeSwitches', ['enable-automation'])
@@ -92,5 +97,5 @@ if __name__ == "__main__":
     browser.maximize_window()
     login()
     order_price = float(input("指定下单金额："))
-    print('times: %s, orderPrice: %s' % (times, order_price))
-    buy(times, order_price)
+    print('buy time: %s, orderPrice: %s' % (buy_time_str, order_price))
+    buy(buy_time_str, order_price)
