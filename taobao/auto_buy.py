@@ -3,8 +3,10 @@
 
 import time
 from datetime import datetime, timedelta
+from telnetlib import EC
 
-from selenium.webdriver import Chrome, ChromeOptions
+from selenium.webdriver import Chrome, ChromeOptions, DesiredCapabilities
+from selenium.webdriver.support import wait
 
 '''
 淘宝秒杀脚本，扫码登录版
@@ -93,7 +95,10 @@ if __name__ == "__main__":
     # 防止网站检测出Selenium的window.navigator.webdriver属性，只需在启动Chromedriver之前，为Chrome开启实验性功能参数excludeSwitches，它的值为['enable-automation']
     options = ChromeOptions()
     options.add_experimental_option('excludeSwitches', ['enable-automation'])
-    # 不加载图片，提高效率
+    # 修改页面加载策略，注释这两行会导致最后输出结果的延迟，即等待页面加载完成再输出
+    desired_capabilities = DesiredCapabilities.CHROME
+    desired_capabilities["pageLoadStrategy"] = "none"
+    # 不加载图片，提高效率 1-加载 2-不加载 3-不加载外网图片
     prefs = {"profile.managed_default_content_settings.images": 2}
     options.add_experimental_option("prefs", prefs)
     browser = Chrome(options=options)
