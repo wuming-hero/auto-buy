@@ -6,7 +6,8 @@ from datetime import datetime, timedelta
 from telnetlib import EC
 
 from selenium.webdriver import Chrome, ChromeOptions, DesiredCapabilities
-from selenium.webdriver.support import wait
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.wait import WebDriverWait
 
 '''
 淘宝秒杀脚本，扫码登录版
@@ -57,7 +58,10 @@ def buy(buy_time_str, order_price):
                     # 第一次，刷新下再提交
                     browser.refresh()
                 print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
-                order_element = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
+                # order_element = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
+                # 找到提交订单按钮，则判断是否要提交订单，找不到隔10ms再尝试
+                order_element = WebDriverWait(browser, 10).until(
+                    EC.presence_of_element_located((By.ID, "submitOrderPC_1")), 10)
                 print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                 if order_element:
                     price_element = browser.find_element_by_id('realPayPC_1').find_element_by_class_name(
@@ -67,7 +71,7 @@ def buy(buy_time_str, order_price):
                         price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                     # 如果价格小于指定金额，提交订单，否则休息10ms再提交
                     if price <= order_price:
-                        order_element.click()
+                        order_element.find_element_by_class_name('realpay--price').click()
                         print("order success price: %s, time：%s" % (
                             price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                     else:
@@ -101,7 +105,8 @@ if __name__ == "__main__":
     # 不加载图片，提高效率 1-加载 2-不加载 3-不加载外网图片
     prefs = {"profile.managed_default_content_settings.images": 2}
     options.add_experimental_option("prefs", prefs)
-    browser = Chrome(options=options)
+    # browser = Chrome(options=options)
+    browser = Chrome(options=options, desired_capabilities=desired_capabilities)
     browser.maximize_window()
     login()
     order_price = float(input("指定下单金额："))
