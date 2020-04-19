@@ -93,6 +93,9 @@ if __name__ == "__main__":
     # 防止网站检测出Selenium的window.navigator.webdriver属性，只需在启动Chromedriver之前，为Chrome开启实验性功能参数excludeSwitches，它的值为['enable-automation']
     options = ChromeOptions()
     options.add_experimental_option('excludeSwitches', ['enable-automation'])
+    # 不加载图片，提高效率
+    prefs = {"profile.managed_default_content_settings.images": 2}
+    options.add_experimental_option("prefs", prefs)
     browser = Chrome(options=options)
     browser.maximize_window()
     login()
