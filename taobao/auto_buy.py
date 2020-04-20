@@ -3,10 +3,10 @@
 
 import time
 from datetime import datetime, timedelta
-from telnetlib import EC
 
 from selenium.webdriver import Chrome, ChromeOptions, DesiredCapabilities
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 '''
