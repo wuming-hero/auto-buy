@@ -98,7 +98,7 @@ if __name__ == "__main__":
         now = datetime.now()
         off_set = timedelta(hours=1)
         buy_time_str = (now + off_set).strftime('%Y-%m-%d %H:00:00')
-    # 防止网站检测出Selenium的window.navigator.webdriver属性，只需在启动Chromedriver之前，为Chrome开启实验性功能参数excludeSwitches，它的值为['enable-automation']
+    # 防止网站检测出Selenium的window.navigator.webdriver属性，设置为开发者模式，防止被各大网站识别出来使用了Selenium
     options = ChromeOptions()
     options.add_experimental_option('excludeSwitches', ['enable-automation'])
     # 修改页面加载策略，注释这两行会导致最后输出结果的延迟，即等待页面加载完成再输出
