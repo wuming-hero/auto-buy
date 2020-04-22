@@ -107,7 +107,6 @@ if __name__ == "__main__":
     # 不加载图片，提高效率 1-加载 2-不加载 3-不加载外网图片
     prefs = {"profile.managed_default_content_settings.images": 2}
     options.add_experimental_option("prefs", prefs)
-    # browser = Chrome(options=options)
     browser = Chrome(options=options, desired_capabilities=desired_capabilities)
     browser.maximize_window()
     login()
