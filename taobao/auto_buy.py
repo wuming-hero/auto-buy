@@ -68,9 +68,10 @@ def buy(buy_time_str, order_price):
             # 找到提交订单按钮，则判断是否要提交订单，10秒内，每隔10ms尝试找提交订单和当前价格
             order_ele = WebDriverWait(browser, 10).until(EC.presence_of_element_located(
                 (By.XPATH, '//div[@id="submitOrderPC_1"]//a[@class="go-btn"]')), 10)
+            print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             price_ele = WebDriverWait(browser, 10).until(EC.presence_of_element_located(
                 (By.XPATH, '//div[@id="realPayPC_1"]//span[@class="realpay--price"]')), 10)
-            print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+            print('----after price element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # TODO 此处，两个dome都找到再做处理，尽量减少dom exception
             if order_ele and price_ele:
                 price = float(price_ele.text)
