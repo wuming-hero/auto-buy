@@ -80,13 +80,13 @@ def buy(buy_time_str, order_price):
                 if price <= order_price:
                     order_ele.click()
                     print("order success price: %s, time：%s" % (price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
-                else:
-                    # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
-                    if i >= 3:
-                        break
-                    browser.refresh()
-                    i += 1
-                    print("refresh times: %s, time: %s" % (i, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                # else:
+                #     # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
+                #     if i >= 3:
+                #         break
+                #     browser.refresh()
+                #     i += 1
+                #     print("refresh times: %s, time: %s" % (i, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
             else:
                 print("当前页面没有提交按钮, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
         except Exception as e:
