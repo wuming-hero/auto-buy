@@ -66,21 +66,18 @@ def buy(buy_time_str, order_price):
             # order_element = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
             # price_element = browser.find_element_by_id('realPayPC_1').find_element_by_class_name('realpay--price')
             # 找到提交订单按钮，则判断是否要提交订单，10秒内，每隔10ms尝试找提交订单和当前价格
-            order_element = WebDriverWait(browser, 10).until(
-                EC.presence_of_element_located((By.ID, "submitOrderPC_1")), 10)
-            price_element = WebDriverWait(browser, 10).until(
-                EC.presence_of_element_located((By.ID, "realPayPC_1")), 10)
+            order_ele = WebDriverWait(browser, 10).until(EC.presence_of_element_located((By.ID, "submitOrderPC_1")), 10)
+            price_ele = WebDriverWait(browser, 10).until(EC.presence_of_element_located((By.ID, "realPayPC_1")), 10)
             print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # TODO 此处，两个dome都找到再做处理，尽量减少dom exception
-            if order_element and price_element:
-                price = float(price_element.find_element_by_class_name('realpay--price').text)
+            if order_ele and price_ele:
+                price = float(price_ele.find_element_by_class_name('realpay--price').text)
                 print("current price: %s, order price: %s, time: %s" % (
                     price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                 # 如果价格小于指定金额，提交订单，否则休息10ms再提交
                 if price <= order_price:
-                    order_element.find_element_by_link_text('提交订单').click()
-                    print("order success price: %s, time：%s" % (
-                        price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                    order_ele.find_element_by_link_text('提交订单').click()
+                    print("order success price: %s, time：%s" % (price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                 else:
                     # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
                     if i >= 3:
@@ -91,10 +88,14 @@ def buy(buy_time_str, order_price):
             else:
                 print("当前页面没有提交按钮, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
         except Exception as e:
-            print("try order exception, time: %s,  cause: %s" % (
-                datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
+            print("try order exception, time: %s,  cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
 
 
+'''
+主入口
+1. 初始化浏览器
+2. 登录
+'''
 if __name__ == "__main__":
     # 时间格式："2020-04-14 23:15:00.000000"
     buy_time_str = input("请输入抢购时间，格式如(2020-04-15 14:00:00.000000):")
