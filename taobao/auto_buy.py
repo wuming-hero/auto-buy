@@ -78,8 +78,14 @@ def buy(buy_time_str, order_price):
                     price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                 # 如果价格小于指定金额，提交订单，否则休息10ms再提交
                 if price <= order_price:
-                    order_ele.click()
-                    print("order success price: %s, time：%s" % (price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                    try:
+                        order_ele.click()
+                        print("order success price: %s, time：%s" % (
+                            price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                    except Exception as e:
+                        browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单').click()
+                        print("order success2 price: %s, time：%s" % (
+                            price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
                 # else:
                 #     # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
                 #     if i >= 3:
