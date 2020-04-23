@@ -86,6 +86,8 @@ def buy(buy_time_str, order_price):
                         browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单').click()
                         print("order success2 price: %s, time：%s" % (
                             price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
+                    # 下单成功就直接停掉，否则事件还没提交，又被刷新了，造成下单失败
+                    break
                 # else:
                 #     # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
                 #     if i >= 3:
