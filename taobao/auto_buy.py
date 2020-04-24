@@ -62,6 +62,8 @@ def buy(buy_time_str):
             print('---->>>>ready order, time: %s<<<<----' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # 刷新当前价格后提交订单
             browser.refresh()
+            # 等待当前页面刷新，否则下面获取的是没刷新前的数据
+            time.sleep(0.1)
             print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # 找到提交订单按钮，则判断是否要提交订单，10秒内，每隔10ms尝试找提交订单和当前价格
             order_ele = WebDriverWait(browser, 10).until(
@@ -70,13 +72,20 @@ def buy(buy_time_str):
             # 如果提交订单按钮加载完毕，直接提交订单
             if order_ele:
                 try:
+                    print('order1, orderEle: %s' % order_ele)
                     order_ele.click()
-                    print("order success, time：%s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+                    print("order1 success, time：%s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                 except Exception as e:
-                    browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单').click()
-                    print("order success2, time：%s, cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
-                finally:
-                    break
+                    print("order1 fail, time：%s, cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
+                    try:
+                        order_ele2 = browser.find_element_by_xpath('//div[@id="submitOrderPC_1"]//a[@class="go-btn"]')
+                        print('order2, orderEle: %s' % order_ele2)
+                        order_ele2.click()
+                        print("order2 success,time：%s,cause:%s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
+                    except Exception as e:
+                        print("order2 fail, time：%s, cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
+                # 不管成功与否，提交后，停止其他操作
+                break
             else:
                 print("当前页面没有提交按钮, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
         except Exception as e:
@@ -89,8 +98,8 @@ def buy(buy_time_str):
 2. 登录
 '''
 if __name__ == "__main__":
-    # 时间格式："2020-04-14 23:15:00.000000"
-    buy_time_str = input("请输入抢购时间，格式如(2020-04-15 14:00:00.000000):")
+    # 时间格式："2020-04-14 23:15:00"
+    buy_time_str = input("请输入抢购时间，格式如(2020-04-24 21:00:00):")
     # 如果不输入时间，默认为当前时间的下一个整点
     if not buy_time_str:
         now = datetime.now()
@@ -109,5 +118,6 @@ if __name__ == "__main__":
     browser.maximize_window()
     # 登录
     login()
+    input("参与抢购:")
     # 定时购买
     buy(buy_time_str)
