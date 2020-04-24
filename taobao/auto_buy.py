@@ -37,7 +37,7 @@ def login():
 '''
 
 
-def buy(buy_time_str, order_price):
+def buy(buy_time_str):
     # 时间到则直接抢购计数器，尝试5次后，不再尝试
     i = 0
     while True:
@@ -56,46 +56,27 @@ def buy(buy_time_str, order_price):
         if seconds > 0:
             print('now: %s, seconds: %s' % (now, seconds))
             continue
+
         # 到时间后，尝试下单
-        print('---->>>>ready order, time: %s<<<<----' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
         try:
-            if i == 0:
-                # 第一次，刷新下再提交
-                browser.refresh()
+            print('---->>>>ready order, time: %s<<<<----' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+            # 刷新当前价格后提交订单
+            browser.refresh()
             print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
-            # order_ele = browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单')
-            # price_ele = browser.find_element_by_id('realPayPC_1').find_element_by_class_name('realpay--price')
             # 找到提交订单按钮，则判断是否要提交订单，10秒内，每隔10ms尝试找提交订单和当前价格
-            order_ele = WebDriverWait(browser, 10).until(EC.presence_of_element_located(
-                (By.XPATH, '//div[@id="submitOrderPC_1"]//a[@class="go-btn"]')), 10)
+            order_ele = WebDriverWait(browser, 10).until(
+                EC.presence_of_element_located((By.XPATH, '//div[@id="submitOrderPC_1"]//a[@class="go-btn"]')), 10)
             print('----after order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
-            price_ele = WebDriverWait(browser, 10).until(EC.presence_of_element_located(
-                (By.XPATH, '//div[@id="realPayPC_1"]//span[@class="realpay--price"]')), 10)
-            print('----after price element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
-            # TODO 此处，两个dome都找到再做处理，尽量减少dom exception
-            if order_ele and price_ele:
-                price = float(price_ele.text)
-                print("current price: %s, order price: %s, time: %s" % (
-                    price, order_price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
-                # 如果价格小于指定金额，提交订单，否则休息10ms再提交
-                if price <= order_price:
-                    try:
-                        order_ele.click()
-                        print("order success price: %s, time：%s" % (
-                            price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
-                    except Exception as e:
-                        browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单').click()
-                        print("order success2 price: %s, time：%s" % (
-                            price, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
-                    # 下单成功就直接停掉，否则事件还没提交，又被刷新了，造成下单失败
+            # 如果提交订单按钮加载完毕，直接提交订单
+            if order_ele:
+                try:
+                    order_ele.click()
+                    print("order success, time：%s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
+                except Exception as e:
+                    browser.find_element_by_id('submitOrderPC_1').find_element_by_link_text('提交订单').click()
+                    print("order success2, time：%s, cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
+                finally:
                     break
-                else:
-                    # 如果刷新5次还没抢到，放弃再刷新，防止触发淘宝滑动条验证
-                    if i >= 3:
-                        break
-                    browser.refresh()
-                    i += 1
-                    print("refresh times: %s, time: %s" % (i, datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')))
             else:
                 print("当前页面没有提交按钮, time: %s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
         except Exception as e:
@@ -126,7 +107,7 @@ if __name__ == "__main__":
     options.add_experimental_option("prefs", prefs)
     browser = Chrome(options=options, desired_capabilities=desired_capabilities)
     browser.maximize_window()
+    # 登录
     login()
-    order_price = float(input("指定下单金额："))
-    print('buy time: %s, orderPrice: %s' % (buy_time_str, order_price))
-    buy(buy_time_str, order_price)
+    # 定时购买
+    buy(buy_time_str)
