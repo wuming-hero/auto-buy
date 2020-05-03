@@ -53,7 +53,8 @@ def buy(buy_time_str):
         if int_seconds > 0:
             time.sleep(int_seconds)
             continue
-        if seconds > 0:
+        # 抢购时间开始前，提前100ms刷新
+        if seconds > 0.1:
             print('now: %s, seconds: %s' % (now, seconds))
             continue
 
@@ -62,7 +63,7 @@ def buy(buy_time_str):
             print('---->>>>ready order, time: %s<<<<----' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # 刷新当前价格后提交订单
             browser.refresh()
-            # 等待当前页面刷新，否则下面获取的是没刷新前的数据
+            # 等待当前页面DOM刷新变更，否则下面获取的是没刷新前的DOM
             time.sleep(0.015)
             print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # 找到提交订单按钮，则判断是否要提交订单，10秒内，每隔10ms尝试找提交订单和当前价格
@@ -99,7 +100,7 @@ def buy(buy_time_str):
 '''
 if __name__ == "__main__":
     # 时间格式："2020-04-14 23:15:00"
-    buy_time_str = input("请输入抢购时间，格式如(2020-04-24 21:00:00):")
+    buy_time_str = input("请输入抢购时间，格式如(2020-05-03 16:00:00):")
     # 如果不输入时间，默认为当前时间的下一个整点
     if not buy_time_str:
         now = datetime.now()
