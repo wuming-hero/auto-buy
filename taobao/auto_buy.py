@@ -63,7 +63,7 @@ def buy(buy_time_str):
             # 刷新当前价格后提交订单
             browser.refresh()
             # 等待当前页面刷新，否则下面获取的是没刷新前的数据
-            time.sleep(0.02)
+            time.sleep(0.01)
             print('----before order element, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
             # 找到提交订单按钮，则判断是否要提交订单，10秒内，每隔10ms尝试找提交订单和当前价格
             order_ele = WebDriverWait(browser, 10).until(
@@ -72,14 +72,14 @@ def buy(buy_time_str):
             # 如果提交订单按钮加载完毕，直接提交订单
             if order_ele:
                 try:
-                    print('order1, orderEle: %s' % order_ele)
+                    print('order1, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                     order_ele.click()
                     print("order1 success, time：%s" % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                 except Exception as e:
                     print("order1 fail, time：%s, cause: %s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
                     try:
                         order_ele2 = browser.find_element_by_xpath('//div[@id="submitOrderPC_1"]//a[@class="go-btn"]')
-                        print('order2, orderEle: %s' % order_ele2)
+                        print('order2, time: %s' % datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
                         order_ele2.click()
                         print("order2 success,time：%s,cause:%s" % (datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'), e))
                     except Exception as e:
