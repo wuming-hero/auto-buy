@@ -129,12 +129,12 @@ function start() {
     // 需要修正时间差
     let reTime = getTime();
     let buyTime = setTime() - aheadTime;
-    log("开始准备抢购:" + setTimeString + "提前:+" + aheadTime + "ms");
+    log("ready buy: " + setTimeString + ", forward:+" + aheadTime + "ms");
     while (true) {
         let thisTime = new Date().getTime() - reTime;
         log("current time: " + thisTime + ", buy time: " + buyTime);
         if (thisTime >= buyTime) {
-            log("开始抢购");
+            log("buy now");
             threads.start(function () {
                 refresh();
             });
