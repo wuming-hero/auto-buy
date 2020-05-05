@@ -1,76 +1,19 @@
-var page = "";
-var retime = 0;
-var aheadTime = 1000;
 // 抢购时间
-var setTimeString = "2020-05-03 18:42:00";
-var isClick = false;
-var openRefush = false;
+var setTimeString = "2020-05-05 12:00:00";
+// 提前秒
+var aheadTime = 1000;
+// 购物车第一次商品是否选中
+var isSelected = false;
 
-function selectCheckBox() {
-    while (true) {
-        let first_check = className("android.widget.CheckBox").findOne();
-        if (first_check.checked() == false && first_check.enabled() == true) {
-            first_check.click();
-            isClick = true;
-        }
-    }
-}
 
-function settle() {
-    while (true) {
-        let s = textContains("结算").findOne();
-        if (s) {
-            s.click();
-        }
-        sleep(200)
-    }
-}
-
-function confirm() {
-    while (true) {
-        let s = textContains("知道").findOne();
-        if (s) {
-            s.click();
-        }
-    }
-}
-
-function submit() {
-    while (true) {
-        let kone = text("提交订单").findOne();
-        if (kone) {
-            kone.click();
-            page = "提交订单";
-        }
-    }
-}
-
-function getTime() {
-    var timestamp1 = new Date().getTime();
-    http.get("http://api.m.taobao.com/rest/api3.do?api=mtop.common.getTimestamp", {}, function (res, err) {
-        let networkTime = parseInt(res.body.json().data.t);
-        let timestamp2 = new Date().getTime();
-        let reduceTime = (timestamp2 - timestamp1) / 2;
-        let timestamp3 = new Date().getTime();
-        let sjc = networkTime - (timestamp3 - reduceTime);//淘宝和本机的时间差
-        retime = sjc - (reduceTime / 2);
-        log("asdasd" + retime)
-        toast("本机时间延迟" + sjc + "ms");
-        toast("网络时延" + reduceTime + "ms");
-    });
-}
-
-function setTime() {
-    setTimeString = setTimeString.substring(0, 19);
-    setTimeString = setTimeString.replace(/-/g, '/');
-    setTimeNumber = new Date(setTimeString).getTime();
-    return setTimeNumber;
-}
-
-function refush() {
-    while (!isClick) {
-        let first_check = className("android.widget.CheckBox").findOnce()
-        if (first_check && first_check.checked() == false && first_check.enabled() == true) {
+/**
+ * 刷新购物车
+ * 每200ms刷新一次购物车，直到购物车中第一件商品可以被选中&&状态被选中
+ */
+function refresh() {
+    while (!isSelected) {
+        let first_check = className("android.widget.CheckBox").findOnce();
+        if (first_check && first_check.checked() === false && first_check.enabled() === true) {
             continue;
         }
         swipe(504, 521, 504, 1300, 350);
@@ -78,37 +21,135 @@ function refush() {
     }
 }
 
-function start() {
-    getTime();
-    let ti = setTime() - aheadTime;
-    toast("开始准备抢购:" + setTimeString + "提前:+" + aheadTime + "ms");
+/**
+ * 选中购物车第一个商品
+ * 判断购物车第一个商品是否选中，如果没选中 && 当前状态可选中，则选中之，并且将选中状态即为True（可提交结算）
+ */
+function selectCheckBox() {
     while (true) {
-        let thisTime = new Date().getTime() - retime;
-        if (thisTime > ti) {
-            toast("开始抢购");
-            threads.start(function () {
-                refush();
-            })
-            threads.start(function () {
-                selectCheckBox();
-            })
-            threads.start(function () {
-                settle();
-            })
-            threads.start(function () {
-                confirm();
-            })
-            threads.start(function () {
-                submit();
-            })
+        let first_check = className("android.widget.CheckBox").findOne();
+        if (first_check.checked() === false && first_check.enabled() === true) {
+            first_check.click();
+            isSelected = true;
+            break
+        }
+    }
+}
+
+/**
+ * 结算
+ * 如果页面中有"结算"按钮，进行结算，点击后休息100ms（可优化更短）
+ */
+function settle() {
+    while (true) {
+        let settleEle = textContains("结算").findOne();
+        if (settleEle) {
+            log("settle");
+            settleEle.click();
+            // 休息100ms
+            sleep(100);
+            break
+        }
+    }
+}
+
+/**
+ * 二次确认
+ * 如果出现二次确认页面，点击确认
+ */
+function confirm() {
+    while (true) {
+        let confirmEle = textContains("知道").findOne();
+        if (confirmEle) {
+            log("confirm order");
+            confirmEle.click();
             break;
         }
-        // else{
-        //     if(!openRefush){
+    }
+}
 
-        //         openRefush=true;
-        //     }
-        // }
+/**
+ * 提交订单
+ */
+function submit() {
+    while (true) {
+        let orderELe = text("提交订单").findOne();
+        if (orderELe) {
+            log("order");
+            orderELe.click();
+            break
+        }
+    }
+}
+
+/**
+ * 获得本机时间相对淘宝服务器时间需要修正的时间差
+ * 根据淘宝服务器时间、本机时间、网络时间对时间进行校验
+ * 返回精确的抢购修正时间差
+ */
+function getTime() {
+    let reTime = 0;
+    // 请求前的时间
+    let timestamp1 = new Date().getTime();
+    http.get("http://api.m.taobao.com/rest/api3.do?api=mtop.common.getTimestamp", {}, function (res, err) {
+        // 淘宝服务器时间
+        let networkTime = parseInt(res.body.json().data.t);
+        let timestamp2 = new Date().getTime();
+        // 假设 请求和响应各占一半，则网络请求时间差为（请求后的时间-请求前的时间）/ 2
+        let reduceTime = (timestamp2 - timestamp1) / 2;
+        // let timestamp3 = new Date().getTime();
+        // 淘宝和本机的时间差
+        let localReduceTime = networkTime - (timestamp2 - reduceTime);
+        // 抢购时修正时间
+        reTime = localReduceTime - (reduceTime / 2);
+        log("网络请求耗时:" + reduceTime + "ms");
+        log("本机时间延迟:" + localReduceTime + "ms");
+        log("抢购时间修正:" + reTime);
+    });
+    return reTime;
+}
+
+/**
+ * 抢购时间
+ * @returns {number} 指定抢购时间的时间戳
+ */
+function setTime() {
+    setTimeString = setTimeString.substring(0, 19);
+    setTimeString = setTimeString.replace(/-/g, '/');
+    return new Date(setTimeString).getTime();
+}
+
+/**
+ * 抢购
+ * 1. 使用死循环判断时间，如果到时间，则开始抢购
+ */
+function start() {
+    // 需要修正时间差
+    let reTime = getTime();
+    let buyTime = setTime() - aheadTime;
+    log("开始准备抢购:" + setTimeString + "提前:+" + aheadTime + "ms");
+    while (true) {
+        let thisTime = new Date().getTime() - reTime;
+        log("current time: " + thisTime + ", buy time: " + buyTime);
+        if (thisTime >= buyTime) {
+            log("开始抢购");
+            threads.start(function () {
+                refresh();
+            });
+            threads.start(function () {
+                selectCheckBox();
+            });
+            threads.start(function () {
+                settle();
+            });
+            threads.start(function () {
+                confirm();
+            });
+            threads.start(function () {
+                submit();
+            });
+            break;
+        }
     }
 }
 
