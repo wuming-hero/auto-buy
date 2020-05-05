@@ -109,6 +109,8 @@ if __name__ == "__main__":
     # 防止网站检测出Selenium的window.navigator.webdriver属性，设置为开发者模式，防止被各大网站识别出来使用了Selenium
     options = ChromeOptions()
     options.add_experimental_option('excludeSwitches', ['enable-automation'])
+    # 让浏览器不要显示当前受自动化测试工具控制的提醒
+    # options.add_argument('disable-infobars')
     # 修改页面加载策略，注释这两行会导致最后输出结果的延迟，即等待页面加载完成再输出
     desired_capabilities = DesiredCapabilities.CHROME
     desired_capabilities["pageLoadStrategy"] = "none"

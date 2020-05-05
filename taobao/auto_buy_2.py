@@ -34,7 +34,7 @@ def get_driver():
     drivers_dir = os.path.join(root_dir, 'drivers')
     if os_type == 'Darwin':
         # return os.path.join(drivers_dir, 'chromedriver')
-        return '/Library/Chromedriver-80.0.3987.106/chromedriver'
+        return '/Library/Chromedriver-78.0.3904.105/chromedriver'
     elif os_type == 'Windows':
         return os.path.join(drivers_dir, 'chromedriver_win32.exe')
     elif os_type == 'Linux':
@@ -44,16 +44,25 @@ def get_driver():
 
 
 def open_website(chrome, url):
+    """
+    显示调用等待浏览器加载10ms
+    :param chrome: 浏览器
+    :param url: 网址url
+    :return:
+    """
     chrome.get(url)
     chrome.implicitly_wait(10)
 
 
-'''
-@:param chrome
-@:param store 1. 淘宝\n2. 天猫\n3. 天猫超市
-@:param buy_time 购买时间
-'''
 def buy(chrome, store, buy_time):
+    """
+    抢购
+    :param chrome: 浏览器
+    :param store: 店铺类型 1. 淘宝\n2. 天猫\n3. 天猫超市
+    :param buy_time: 抢购时间
+    :return:
+    """
+    btn_buy, btn_order = '', ''
     # 淘宝
     if store == '1':
         # "立即购买"的css_selector
@@ -98,6 +107,7 @@ if __name__ == "__main__":
     if driver_location is None:
         print('不支持的系统类型！')
         exit(-1)
+    # TODO 构建浏览器地方优化，参与auto_buy.py
     chrome = webdriver.Chrome(driver_location)
     # chrome.maximize_window()
     url = input('请输入链接\n - 淘宝/天猫：输入商品链接；\n - 天猫超市：输入购物车链接并勾选预购商品;\n')
