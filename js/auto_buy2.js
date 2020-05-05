@@ -5,7 +5,6 @@ var aheadTime = 1000;
 // 购物车第一次商品是否选中
 var isSelected = false;
 
-
 /**
  * 刷新购物车
  * 每200ms刷新一次购物车，直到购物车中第一件商品可以被选中&&状态被选中
@@ -13,11 +12,14 @@ var isSelected = false;
 function refresh() {
     while (!isSelected) {
         let first_check = className("android.widget.CheckBox").findOnce();
-        if (first_check && first_check.checked() === false && first_check.enabled() === true) {
-            continue;
+        // 如果在购物车页面
+        if (first_check) {
+            if (first_check.checked() === false && first_check.enabled() === true) {
+                continue;
+            }
+            swipe(504, 521, 504, 1300, 350);
+            sleep(200)
         }
-        swipe(504, 521, 504, 1300, 350);
-        sleep(200)
     }
 }
 
