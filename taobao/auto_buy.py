@@ -48,14 +48,14 @@ def buy(buy_time_str):
         seconds = (buy_time - now).total_seconds()
         # 休息整秒，可以在还有0.xx秒时进行刷新
         int_seconds = int(seconds)
-        print('now: %s, seconds: %s, int second: %s' % (now, seconds, int_seconds))
+        print('nowTime: %s, seconds: %s, int second: %s' % (now, seconds, int_seconds))
         # 如果当前还没到抢购时间，小憩会儿（小憩时间为他们之间的整数秒）
         if int_seconds > 0:
             time.sleep(int_seconds)
             continue
         # 抢购时间开始前，提前100ms刷新
         if seconds > 0.1:
-            print('now: %s, seconds: %s' % (now, seconds))
+            print('nowTime: %s, seconds: %s' % (now, seconds))
             continue
 
         # 到时间后，尝试下单

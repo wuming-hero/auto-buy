@@ -1,7 +1,9 @@
 // 抢购时间
-var setTimeString = "2020-05-05 12:00:00";
+var setTimeString = "2020-05-14 17:00:00";
 // 提前秒
-var aheadTime = 1000;
+var aheadTime = 500;
+// 相对淘宝服务器时间修复后的精确购买时间
+var nowTime;
 // 购物车第一次商品是否选中
 var isSelected = false;
 
@@ -33,7 +35,7 @@ function selectCheckBox() {
         if (first_check.checked() === false && first_check.enabled() === true) {
             first_check.click();
             isSelected = true;
-            break
+            //break
         }
     }
 }
@@ -46,11 +48,11 @@ function settle() {
     while (true) {
         let settleEle = textContains("结算").findOne();
         if (settleEle) {
-            log("settle");
+            log("settle, nowTime: " + nowTime);
             settleEle.click();
             // 休息100ms
             sleep(100);
-            break
+            //break
         }
     }
 }
@@ -63,9 +65,9 @@ function confirm() {
     while (true) {
         let confirmEle = textContains("知道").findOne();
         if (confirmEle) {
-            log("confirm order");
+            log("confirm order, nowTime: " + nowTime);
             confirmEle.click();
-            break;
+            //break;
         }
     }
 }
@@ -77,9 +79,9 @@ function submit() {
     while (true) {
         let orderELe = text("提交订单").findOne();
         if (orderELe) {
-            log("order");
+            log("order, nowTime: " + nowTime);
             orderELe.click();
-            break
+            //break
         }
     }
 }
@@ -87,7 +89,7 @@ function submit() {
 /**
  * 获得本机时间相对淘宝服务器时间需要修正的时间差
  * 根据淘宝服务器时间、本机时间、网络时间对时间进行校验
- * 返回精确的抢购修正时间差
+ * 返回精确的抢购修正时间差(淘宝时间与本机时间差)
  */
 function getTime() {
     let reTime = 0;
@@ -108,12 +110,14 @@ function getTime() {
         log("本机时间延迟:" + localReduceTime + "ms");
         log("抢购时间修正:" + reTime);
     });
+    // http异步的，强制休息200ms，等待结果返回(一般请求耗时50ms左右)
+    sleep(200);
     return reTime;
 }
 
 /**
  * 抢购时间
- * @returns {number} 指定抢购时间的时间戳
+ * @returns {number} 返回指定抢购时间的时间戳
  */
 function setTime() {
     setTimeString = setTimeString.substring(0, 19);
@@ -126,15 +130,18 @@ function setTime() {
  * 1. 使用死循环判断时间，如果到时间，则开始抢购
  */
 function start() {
-    // 需要修正时间差
+    // 需要修正时间差(淘宝时间与本机的时间差)
     let reTime = getTime();
+    log("reTime:" + reTime);
+    // 开始抢购的时间戳
     let buyTime = setTime() - aheadTime;
     log("ready buy: " + setTimeString + ", forward:+" + aheadTime + "ms");
     while (true) {
-        let thisTime = new Date().getTime() - reTime;
-        log("current time: " + thisTime + ", buy time: " + buyTime);
-        if (thisTime >= buyTime) {
-            log("buy now");
+        // 相对淘宝服务器时间修复后的精确抢购时间
+        nowTime = new Date().getTime() + reTime;
+        //log("current time: " + nowTime + ", buy time: " + buyTime);
+        if (nowTime >= buyTime) {
+            log("buy now，nowTime:" + nowTime + "，buyTime:" + buyTime);
             threads.start(function () {
                 refresh();
             });
@@ -144,9 +151,9 @@ function start() {
             threads.start(function () {
                 settle();
             });
-            threads.start(function () {
-                confirm();
-            });
+            //threads.start(function () {
+            //   confirm();
+            //});
             threads.start(function () {
                 submit();
             });
