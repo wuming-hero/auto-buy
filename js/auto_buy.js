@@ -1,44 +1,9 @@
 // 抢购时间
-var setTimeString = "2020-05-15 00:00:00";
+var setTimeString = "2020-05-18 17:00:00";
 // 提前秒
-var aheadTime = 500;
+var aheadTime = 100;
 // 本机时间相对淘宝服务器时间需要修正的时间差 = 淘宝服务器时间 - 本机时间（真实下单时间 = 本机时间 + 时间差）
 var reTime = 0;
-// 购物车第一次商品是否选中
-var isSelected = false;
-
-/**
- * 刷新购物车
- * 每200ms刷新一次购物车，直到购物车中第一件商品可以被选中&&状态被选中
- */
-function refresh() {
-    while (!isSelected) {
-        let first_check = className("android.widget.CheckBox").findOnce();
-        // 如果在购物车页面
-        if (first_check) {
-            if (first_check.checked() === false && first_check.enabled() === true) {
-                continue;
-            }
-            swipe(504, 521, 504, 1300, 350);
-            sleep(200)
-        }
-    }
-}
-
-/**
- * 选中购物车第一个商品
- * 判断购物车第一个商品是否选中，如果没选中 && 当前状态可选中，则选中之，并且将选中状态即为True（可提交结算）
- */
-function selectCheckBox() {
-    while (true) {
-        let first_check = className("android.widget.CheckBox").findOne();
-        if (first_check.checked() === false && first_check.enabled() === true) {
-            first_check.click();
-            isSelected = true;
-            //break
-        }
-    }
-}
 
 /**
  * 结算
@@ -46,9 +11,12 @@ function selectCheckBox() {
  */
 function settle() {
     while (true) {
-        let settleEle = textContains("结算").findOne();
+        // 根据“结算”字符查询，有时间会出现“点击结算查看优惠信息”，造成查找的元素不对
+        // let settleEle = textContains("结算").findOne();
+        // 根据ID查询结算按钮
+        let settleEle = id("button_cart_charge").findOne();
         if (settleEle) {
-            log("settle, nowTime: " + new Date().getTime() + reTime);
+            log("settle, nowTime: " + (new Date().getTime() + reTime));
             settleEle.click();
             // 休息100ms
             sleep(100);
@@ -65,7 +33,7 @@ function confirm() {
     while (true) {
         let confirmEle = textContains("知道").findOne();
         if (confirmEle) {
-            log("confirm order, nowTime: " + new Date().getTime() + reTime);
+            log("confirm order, nowTime: " + (new Date().getTime() + reTime));
             confirmEle.click();
             //break;
         }
@@ -79,7 +47,7 @@ function submit() {
     while (true) {
         let orderELe = text("提交订单").findOne();
         if (orderELe) {
-            log("order, nowTime: " + new Date().getTime() + reTime);
+            log("order, nowTime: " + (new Date().getTime() + reTime));
             orderELe.click();
             //break
         }
@@ -100,7 +68,6 @@ function getTime() {
         let timestamp2 = new Date().getTime();
         // 假设 请求和响应各占一半，则网络请求时间差为（请求后的时间-请求前的时间）/ 2
         let reduceTime = (timestamp2 - timestamp1) / 2;
-        // let timestamp3 = new Date().getTime();
         // 淘宝和本机的时间差
         let localReduceTime = networkTime - (timestamp2 - reduceTime);
         // 抢购时修正时间
@@ -140,19 +107,13 @@ function start() {
         if (nowTime >= buyTime) {
             log("buy now，nowTime:" + nowTime + "，buyTime:" + buyTime);
             threads.start(function () {
-                refresh();
-            });
-            threads.start(function () {
-                selectCheckBox();
-            });
-            threads.start(function () {
                 settle();
             });
-            //threads.start(function () {
-            //   confirm();
-            //});
             threads.start(function () {
-                submit();
+              confirm();
+            });
+            threads.start(function () {
+                // submit();
             });
             break;
         }
