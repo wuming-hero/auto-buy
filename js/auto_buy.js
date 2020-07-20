@@ -1,7 +1,7 @@
 // 抢购时间
-var setTimeString = "2020-05-19 19:00:00";
+var setTimeString = "2020-05-07 15:00:00";
 // 提前秒
-var aheadTime = 100;
+var aheadTime = 160;
 // 本机时间相对淘宝服务器时间需要修正的时间差 = 淘宝服务器时间 - 本机时间（真实下单时间 = 本机时间 + 时间差）
 var reTime = 0;
 
@@ -68,7 +68,7 @@ function getTime() {
         // 淘宝和本机的时间差
         let localReduceTime = networkTime - (timestamp2 - reduceTime);
         // 抢购时修正时间
-        reTime = localReduceTime - (reduceTime / 2);
+        reTime = localReduceTime + (reduceTime / 2);
         log("网络请求耗时:" + reduceTime + "ms");
         log("本机时间延迟:" + localReduceTime + "ms");
         log("抢购时间修正:" + reTime);
