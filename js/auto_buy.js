@@ -1,7 +1,7 @@
 // 抢购时间
 var setTimeString = "2020-08-23 21:00:00";
 // 提前秒
-var aheadTime = 50;
+var aheadTime = 200;
 // 本机时间相对淘宝服务器时间需要修正的时间差 = 淘宝服务器时间 - 本机时间（真实下单时间 = 本机时间 + 时间差）
 var reTime = 0;
 
@@ -72,6 +72,22 @@ function submit() {
 }
 
 /**
+ * 提交订单
+ */
+function submitByPoint() {
+    while (true) {
+        log("begin orderEle: " + (new Date().getTime() + reTime));
+        // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
+        let x = device.width - 36 - 150;
+        // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
+        let y = device.height - 21 - 60;
+        log("order, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
+        // 直接在屏幕底部“确认”或“立即购买”的中间点击
+        click(x, y);
+    }
+}
+
+/**
  * 获得本机时间相对淘宝服务器时间需要修正的时间差
  * 根据淘宝服务器时间、本机时间、网络时间对时间进行校验
  * 返回精确的抢购修正时间差(淘宝时间与本机时间差)
@@ -129,7 +145,7 @@ function start() {
                 confirm();
             });
             threads.start(function () {
-                submit();
+                submitByPoint();
             });
             break;
         }
