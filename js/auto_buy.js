@@ -27,19 +27,14 @@ function settle() {
 }
 
 function settleByPoint() {
-    while (true) {
-        log("begin settleEle: " + (new Date().getTime() + reTime));
-        // 结算按钮离右边33，按钮长288，相减得出按钮中间x坐标
-        let x = device.width - 33 - 144;
-        // 结算按钮距离屏幕底部165，按钮高120，相减得出按钮中间y坐标
-        let y = device.height - 165 - 60;
-        log("settle, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
-        // 直接在屏幕底部“确认”或“立即购买”的中间点击
-        click(x, y);
-        // 休息100ms
-        sleep(100);
-        break;
-    }
+    log("begin settleEle: " + (new Date().getTime() + reTime));
+    // 结算按钮离右边33，按钮长288，相减得出按钮中间x坐标
+    let x = device.width - 33 - 144;
+    // 结算按钮距离屏幕底部165，按钮高120，相减得出按钮中间y坐标
+    let y = device.height - 165 - 60;
+    log("settle, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
+    // 直接在屏幕底部“确认”或“立即购买”的中间点击
+    click(x, y);
 }
 
 /**
@@ -75,16 +70,14 @@ function submit() {
  * 提交订单
  */
 function submitByPoint() {
-    while (true) {
-        log("begin orderEle: " + (new Date().getTime() + reTime));
-        // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
-        let x = device.width - 36 - 150;
-        // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
-        let y = device.height - 21 - 60;
-        log("order, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
-        // 直接在屏幕底部“确认”或“立即购买”的中间点击
-        click(x, y);
-    }
+    log("begin orderEle: " + (new Date().getTime() + reTime));
+    // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
+    let x = device.width - 36 - 150;
+    // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
+    let y = device.height - 21 - 60;
+    log("order, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
+    // 直接在屏幕底部“确认”或“立即购买”的中间点击
+    click(x, y);
 }
 
 /**
@@ -145,7 +138,7 @@ function start() {
                 confirm();
             });
             threads.start(function () {
-                submitByPoint();
+                submit();
             });
             break;
         }
