@@ -1,7 +1,7 @@
 // 抢购时间
-var setTimeString = "2020-05-07 15:00:00";
+var setTimeString = "2020-08-23 19:00:00";
 // 提前秒
-var aheadTime = 160;
+var aheadTime = 150;
 // 本机时间相对淘宝服务器时间需要修正的时间差 = 淘宝服务器时间 - 本机时间（真实下单时间 = 本机时间 + 时间差）
 var reTime = 0;
 
@@ -11,10 +11,12 @@ var reTime = 0;
  */
 function settle() {
     while (true) {
+        log("begin settleEle: " + (new Date().getTime() + reTime));
         // 根据“结算”字符查询，有时间会出现“点击结算查看优惠信息”，造成查找的元素不对
-        let settleEle = textContains("结算").findOne();
+        // let settleEle = textContains("结算").findOne();
         // 根据ID查询结算按钮
-        // let settleEle = id("button_cart_charge").findOne();
+        let settleEle = id("button_cart_charge").findOne();
+        log("end settleEle: " + (new Date().getTime() + reTime));
         if (settleEle) {
             log("settle, nowTime: " + (new Date().getTime() + reTime));
             settleEle.click();
@@ -43,7 +45,9 @@ function confirm() {
  */
 function submit() {
     while (true) {
+        log("begin orderEle: " + (new Date().getTime() + reTime));
         let orderELe = text("提交订单").findOne();
+        log("end orderEle: " + (new Date().getTime() + reTime));
         if (orderELe) {
             log("order, nowTime: " + (new Date().getTime() + reTime));
             orderELe.click();
