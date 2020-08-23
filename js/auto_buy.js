@@ -1,7 +1,7 @@
 // 抢购时间
-var setTimeString = "2020-08-23 19:00:00";
+var setTimeString = "2020-08-23 21:00:00";
 // 提前秒
-var aheadTime = 150;
+var aheadTime = 50;
 // 本机时间相对淘宝服务器时间需要修正的时间差 = 淘宝服务器时间 - 本机时间（真实下单时间 = 本机时间 + 时间差）
 var reTime = 0;
 
@@ -23,6 +23,22 @@ function settle() {
             // 休息100ms
             sleep(100);
         }
+    }
+}
+
+function settleByPoint() {
+    while (true) {
+        log("begin settleEle: " + (new Date().getTime() + reTime));
+        // 结算按钮离右边33，按钮长288，相减得出按钮中间x坐标
+        let x = device.width - 33 - 144;
+        // 结算按钮距离屏幕底部165，按钮高120，相减得出按钮中间y坐标
+        let y = device.height - 165 - 60;
+        log("settle, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
+        // 直接在屏幕底部“确认”或“立即购买”的中间点击
+        click(x, y);
+        // 休息100ms
+        sleep(100);
+        break;
     }
 }
 
@@ -107,7 +123,7 @@ function start() {
         if (nowTime >= buyTime) {
             log("buy now，nowTime:" + nowTime + "，buyTime:" + buyTime);
             threads.start(function () {
-                settle();
+                settleByPoint();
             });
             threads.start(function () {
                 confirm();
