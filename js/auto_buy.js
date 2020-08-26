@@ -1,5 +1,5 @@
 // 抢购时间
-var setTimeString = "2020-08-23 21:00:00";
+var setTimeString = "2020-08-26 21:00:00";
 // 提前秒
 var aheadTime = 200;
 // 本机时间相对淘宝服务器时间需要修正的时间差 = 淘宝服务器时间 - 本机时间（真实下单时间 = 本机时间 + 时间差）
@@ -67,17 +67,43 @@ function submit() {
 }
 
 /**
- * 提交订单
+ * 提交订单,直接根据点提交，会出现卡住，误点”我的“tab页的情况
+ * 根据提交订单页面的特性才进行提交，左上角出现”确认订单“id("btn_back")
  */
 function submitByPoint() {
-    log("begin orderEle: " + (new Date().getTime() + reTime));
-    // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
-    let x = device.width - 36 - 150;
-    // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
-    let y = device.height - 21 - 60;
-    log("order, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
-    // 直接在屏幕底部“确认”或“立即购买”的中间点击
-    click(x, y);
+    while (true) {
+        log("begin orderEle: " + (new Date().getTime() + reTime));
+        let orderELe = id("btn_back").findOne();
+        log("end orderEle: " + (new Date().getTime() + reTime));
+        if (orderELe) {
+            // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
+            let x = device.width - 36 - 150;
+            // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
+            let y = device.height - 21 - 60;
+            log("order, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
+            // 直接在屏幕底部“确认”或“立即购买”的中间点击
+            click(x, y);
+        }
+    }
+}
+
+/**
+ * 提交订单,直接根据点提交，会出现卡住，误点”我的“tab页的情况
+ * 根据提交订单页面的特性才进行提交，左上角出现”确认订单“id("btn_back")
+ */
+function submitByPoint2() {
+    while (true) {
+        log("begin orderEle: " + (new Date().getTime() + reTime));
+        // 休息150ms
+        sleep(150);
+        // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
+        let x = device.width - 36 - 150;
+        // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
+        let y = device.height - 21 - 60;
+        log("order, x: " + x + "y: " + y + "now: " + (new Date().getTime() + reTime));
+        // 直接在屏幕底部“确认”或“立即购买”的中间点击
+        click(x, y);
+    }
 }
 
 /**
@@ -138,7 +164,7 @@ function start() {
                 confirm();
             });
             threads.start(function () {
-                submit();
+                submitByPoint2();
             });
             break;
         }
