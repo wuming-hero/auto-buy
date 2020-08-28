@@ -10,33 +10,31 @@ var reTime = 0;
  * 如果页面中有"结算"按钮，进行结算，点击后休息100ms（可优化更短）
  */
 function settle() {
-    while (true) {
-        log("begin settleEle: " + (new Date().getTime() + reTime));
-        // 底部按钮的一半是57.5
-        let x = device.width / 2;
-        let y = device.height - 57;
-        log("x: " + x + "y: " + y);
-        // 直接在屏幕底部“确认”或“立即购买”的中间点击
-        click(x, y);
-        log("end settleEle: " + (new Date().getTime() + reTime));
-        // 休息100ms
-        sleep(100);
-        break;
-    }
+    log("begin settleEle: " + (new Date().getTime() + reTime));
+    // 底部按钮的一半是57.5
+    let x = device.width / 2;
+    let y = device.height - 57;
+    log("settle(" + x + "," + y + "): " + (new Date().getTime() + reTime));
+    // 直接在屏幕底部“确认”或“立即购买”的中间点击
+    click(x, y);
 }
 
 /**
- * 提交订单
+ * 提交订单,直接根据点提交，会出现卡住，误点”我的“tab页的情况
+ * 根据提交订单页面的特性才进行提交，左上角出现”确认订单“id("btn_back")
  */
 function submit() {
     while (true) {
         log("begin orderEle: " + (new Date().getTime() + reTime));
-        let orderELe = text("提交订单").findOne();
-        log("end orderEle: " + (new Date().getTime() + reTime));
-        if (orderELe) {
-            log("order, nowTime: " + (new Date().getTime() + reTime));
-            orderELe.click();
-        }
+        // 休息200ms
+        sleep(200);
+        // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
+        let x = device.width - 36 - 150;
+        // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
+        let y = device.height - 21 - 60;
+        log("order(" + x + "," + y + "): " + (new Date().getTime() + reTime));
+        // 直接在屏幕底部“确认”或“立即购买”的中间点击
+        click(x, y);
     }
 }
 
