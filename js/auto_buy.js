@@ -57,10 +57,10 @@ function submit() {
  * 所以，需要休息200ms,等待结算动画结束到提交页面
  */
 function submitByPoint() {
+    // 休息200ms
+    sleep(200);
     while (true) {
         log("begin orderEle: " + (new Date().getTime() + reTime));
-        // 休息200ms
-        sleep(200);
         // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
         let x = device.width - 36 - 150;
         // 固定x值为810，提交完订单到付款页面后，避免误点”支付“按钮
