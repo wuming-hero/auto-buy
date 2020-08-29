@@ -63,6 +63,8 @@ function submitByPoint() {
         sleep(200);
         // 结算按钮离右边36，按钮长300，相减得出按钮中间x坐标
         let x = device.width - 36 - 150;
+        // 固定x值为810，提交完订单到付款页面后，避免误点”支付“按钮
+        x = 810;
         // 结算按钮距离屏幕底部21，按钮高120，相减得出按钮中间y坐标
         let y = device.height - 21 - 60;
         log("order(" + x + "," + y + "): " + (new Date().getTime() + reTime));
